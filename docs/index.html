@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'self'; object-src 'none';">
+  <title>VeilEscrow — Confidential B2B Invoice Escrow &amp; Payroll on BNB Chain (Zama FHEVM + Privacy MCP)</title>
+  <meta name="description" content="Zero-install offline cryptographic simulator for VeilEscrow on BNB Chain: Zama FHEVM confidential cUSDT payroll batches, B2B supplier escrow, secp256k1 Pedersen homomorphic auditor proofs, and zero-plaintext Privacy MCP.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to simulator</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./index.html">
+        <img class="brand-icon" src="./favicon.svg" alt="" width="34" height="34">
+        <span>
+          VeilEscrow
+          <span class="brand-sub">BNB Chain &middot; Zama FHEVM &middot; Privacy MCP v1.0.0</span>
+        </span>
+      </a>
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#simulator">Interactive Simulator</a></li>
+          <li><a href="#architecture">Zama FHEVM &amp; MCP</a></li>
+          <li><a href="#contracts">Solidity Contracts</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            BNB Privacy Hackathon &middot; Zama Confidential Finance Track (cUSDT)
+          </span>
+          <h1>Confidential B2B Payroll &amp; Supplier Escrow Without Leaking a Single Salary.</h1>
+          <p class="hero-lead">
+            Public chains expose contractor salaries, supplier pricing, and corporate burn rates to every competitor.
+            <strong>VeilEscrow</strong> pairs <strong>Zama FHEVM branchless encrypted settlement</strong> on BNB Chain
+            with <strong>secp256k1 Pedersen homomorphic selective disclosure</strong> and a
+            <strong>Zero-Plaintext Privacy MCP Server</strong> so AI Finance Agents and auditors verify compliance
+            without ever viewing raw salary figures.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#simulator">Launch Cryptographic Simulator</a>
+            <a class="btn btn-secondary" href="#architecture">Inspect Privacy Architecture</a>
+          </div>
+          <div class="trust-row">
+            <span>Strict CSP (<code>connect-src 'none'</code>) &middot; 100% Client-Side</span>
+            <span>Exact <code>BigInt</code> Accounting &middot; 0 Float Drift</span>
+            <span>Real <code>secp256k1</code> Pedersen Commitments &middot; Foundry Verified</span>
+          </div>
+        </div>
+
+        <aside class="panel" aria-label="Protocol guarantees">
+          <div class="panel-header">
+            <span>Cryptographic Guarantees</span>
+            <span>BSC Testnet (97)</span>
+          </div>
+          <ul class="spec-list">
+            <li class="spec-item">
+              <div>
+                <strong>Branchless FHE.select Settlement</strong>
+                <small>Underfunded or over-cap txs evaluate to encrypted 0 without reverting &mdash; zero balance probing.</small>
+              </div>
+              <span class="pill pill-emerald">Zero Leak</span>
+            </li>
+            <li class="spec-item">
+              <div>
+                <strong>Homomorphic Aggregate Audit</strong>
+                <small>Auditor proves <code>sum(C_i) == V*G + R*H</code> and <code>V &lt;= Cap</code> with 0 individual salaries revealed.</small>
+              </div>
+              <span class="pill pill-gold">secp256k1</span>
+            </li>
+            <li class="spec-item">
+              <div>
+                <strong>Privacy MCP (JSON-RPC 2.0)</strong>
+                <small>AI Finance Agents receive only handles, commitments, and compliance booleans &mdash; never plaintext salaries.</small>
+              </div>
+              <span class="pill pill-sky">MCP 2025-11-25</span>
+            </li>
+            <li class="spec-item">
+              <div>
+                <strong>Replay &amp; Tamper Defense</strong>
+                <small>Single-use nonces, spent nullifier registries, and SHA-256 seals reject 1-bit forgery instantly.</small>
+              </div>
+              <span class="pill pill-rose">Fail-Closed</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="simulator">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Zero-Install Cryptographic Simulator &amp; Auditor Verifier</h2>
+            <p class="section-sub">
+              Execute real client-side <code>secp256k1</code> Pedersen commitments, switch visibility perspectives, trigger tamper/replay attacks, and export Auditor Selective Disclosure Bundles.
+            </p>
+          </div>
+          <span class="pill pill-emerald" id="engine-status-pill">secp256k1 + SHA-256 Ready</span>
+        </div>
+
+        <div class="panel">
+          <div class="scenario-bar" role="group" aria-label="B2B BNB Chain Privacy Scenarios">
+            <button type="button" class="btn btn-secondary btn-active" id="scenario-payroll">
+              1. Confidential Contractor Payroll Batch
+            </button>
+            <button type="button" class="btn btn-secondary" id="scenario-supplier">
+              2. Private B2B Supplier Escrow + Selective Auditor View
+            </button>
+            <button type="button" class="btn btn-rose" id="scenario-attack">
+              3. Tampered Proof / Replay Attack Blocked
+            </button>
+          </div>
+
+          <div class="role-bar" role="group" aria-label="Data Visibility Perspective">
+            <span class="role-label">Observer Role:</span>
+            <button type="button" class="btn btn-secondary" id="role-public">
+              Public Chain Explorer
+            </button>
+            <button type="button" class="btn btn-secondary" id="role-agent">
+              AI Finance Agent (Privacy MCP)
+            </button>
+            <button type="button" class="btn btn-secondary btn-active" id="role-auditor">
+              Authorized External Auditor
+            </button>
+          </div>
+
+          <div class="verdict-banner verdict-pass" id="verdict-banner">
+            <div>
+              <span class="pill pill-emerald" id="verdict-pill">VERIFIED CRYPTOGRAPHICALLY</span>
+              <p class="verdict-desc" id="verdict-desc">
+                Homomorphic Pedersen conservation and board cap compliance verified with zero individual salary disclosure.
+              </p>
+            </div>
+            <div class="download-bar">
+              <button type="button" class="btn btn-emerald" id="download-json-btn">
+                Download Auditor Bundle (.json)
+              </button>
+              <button type="button" class="btn btn-primary" id="download-html-btn">
+                Download Printable Report (.html)
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Verified Scope / Settlement</div>
+              <div class="kpi-value" id="kpi-settlement">Calculating...</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Board Policy Cap</div>
+              <div class="kpi-value" id="kpi-cap">Calculating...</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">BigInt Conservation Delta</div>
+              <div class="kpi-value" id="kpi-conservation">0 cUSDT</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Individual Salaries Exposed</div>
+              <div class="kpi-value" id="kpi-exposed">0 (Redacted)</div>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div>
+              <h3>Scenario Payload (Editable JSON)</h3>
+              <label for="sim-input" class="section-sub">Modify recipients, invoice caps, or auditor ID and re-run locally:</label>
+              <textarea id="sim-input" class="code-input" spellcheck="false" aria-label="Scenario JSON input"></textarea>
+              <div id="sim-error" class="error-inline" role="alert"></div>
+              <div class="editor-controls">
+                <button type="button" class="btn btn-primary" id="sim-run-btn">Run Cryptographic Verification</button>
+                <button type="button" class="btn btn-rose" id="sim-tamper-btn">Inject 1-Bit Tamper</button>
+                <button type="button" class="btn btn-rose" id="sim-replay-btn">Inject Replay Nullifier</button>
+              </div>
+            </div>
+
+            <div>
+              <h3 id="perspective-heading">Authorized External Auditor View</h3>
+              <p class="section-sub" id="perspective-note">
+                Auditor verifies homomorphic Pedersen aggregate without accessing any individual salary handle.
+              </p>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Party / Line Item</th>
+                      <th>Role / Memo</th>
+                      <th>Visible Amount (Current Role)</th>
+                      <th>secp256k1 Pedersen Point &amp; FHE Handle</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledger-tbody"></tbody>
+                </table>
+              </div>
+
+              <h3>Cryptographic Verification Matrix</h3>
+              <div class="checks-grid" id="checks-grid"></div>
+
+              <div class="violation-box" id="violation-box">
+                <strong id="violation-heading">Forensic Integrity Log</strong>
+                <ul class="violation-list" id="violation-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>End-to-End BNB Chain Privacy Architecture</h2>
+            <p class="section-sub">Engineered for Zama Confidential Finance (10,000 cUSDT track) with native Privacy MCP compatibility.</p>
+          </div>
+        </div>
+        <div class="arch-grid">
+          <article class="arch-card">
+            <h3>1. Zama FHEVM Contracts (BSC Testnet)</h3>
+            <p>
+              <code>ConfidentialInvoiceEscrow.sol</code> and <code>ConfidentialPayrollBatch.sol</code> execute branchless
+              <code>FHE.ge</code> + <code>FHE.select</code> settlement over <code>euint64</code> cUSDT handles with strict
+              ACL isolation and time-bounded selective auditor permits.
+            </p>
+            <pre class="code-block">ebool withinCap = FHE.le(totalRequired, policyCap);
+ebool solvent   = FHE.ge(treasury, totalRequired);
+ebool approved  = FHE.select(withinCap, solvent, FHE.asEbool(false));
+euint64 debited = FHE.select(approved, totalRequired, zero);</pre>
+          </article>
+
+          <article class="arch-card">
+            <h3>2. secp256k1 Homomorphic Audit Proofs</h3>
+            <p>
+              Every line item publishes a compressed secp256k1 Pedersen commitment <code>C_i = v_i*G + r_i*H</code>.
+              Auditors independently verify <code>sum(C_i) == V*G + R*H</code> and <code>V &lt;= Cap</code> using pure
+              <code>BigInt</code> math &mdash; zero floating-point rounding and zero individual salary leakage.
+            </p>
+            <pre class="code-block">C_agg = ecAdd(C_1, C_2, ..., C_k)
+C_exp = ecAdd(ecMul(G, V), ecMul(H, R))
+assert(C_agg === C_exp &amp;&amp; V &lt;= PolicyCap)</pre>
+          </article>
+
+          <article class="arch-card" id="contracts">
+            <h3>3. Zero-Plaintext Privacy MCP Server</h3>
+            <p>
+              Exposes <code>veilescrow_create_commitment</code>, <code>veilescrow_verify_disclosure_proof</code>, and
+              <code>veilescrow_simulate_batch_payroll</code> over JSON-RPC 2.0 <code>stdio</code> (MCP 2025-11-25) so
+              autonomous treasury agents manage confidential payments without ever seeing raw salaries.
+            </p>
+            <pre class="code-block">node ./src/mcp-server.ts
+# Tools:
+# - veilescrow_create_commitment
+# - veilescrow_verify_disclosure_proof
+# - veilescrow_simulate_batch_payroll</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>VeilEscrow v1.0.0 &middot; MIT License &middot; Built for BNB Privacy Hackathon (HackQuest)</span>
+      <span>100% Offline Client-Side Simulator &middot; Strict CSP <code>connect-src 'none'</code> &middot; 0 External Telemetry</span>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

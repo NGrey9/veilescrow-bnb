@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-verify:
+    name: Typecheck, Crypto Engine, CLI & Privacy MCP (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify browser simulator JS syntax
+        run: node --check docs/app.js
+
+      - name: Strict TypeScript typecheck
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/ts-check"
+          npm --prefix "$RUNNER_TEMP/ts-check" install --no-save --no-audit --no-fund typescript@5.9.3 @types/node@24.19.5
+          "$RUNNER_TEMP/ts-check/node_modules/.bin/tsc" -p tsconfig.json --noEmit --typeRoots "$RUNNER_TEMP/ts-check/node_modules/@types"
+
+      - name: Run zero-dependency Node 24 test suite (Crypto, Ledger, CLI & Live MCP E2E)
+        run: node --test ./tests/*.test.ts
+
+      - name: Smoke-test offline CLI demo
+        run: node ./src/cli.ts demo
+
+  foundry-verify:
+    name: Solidity FHEVM & Fuzzing (Foundry)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Run Solidity FHEVM unit & 512-run fuzz conservation tests
+        env:
+          FOUNDRY_OFFLINE: "false"
+        run: forge test -vv
+
+  browser-audit:
+    name: Playwright Subpath & XSS Audit (/veilescrow-bnb/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Playwright & Chromium
+        run: |
+          python -m pip install --upgrade pip playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Run Playwright Chromium Subpath & XSS Audit (/veilescrow-bnb/)
+        run: python ./tests/playwright-subpath-audit.py
